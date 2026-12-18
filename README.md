@@ -38,6 +38,7 @@ All configuration is done via Fish variables. You can place these in your `confi
 ### Delay before purging
 
 Bob keeps recent commands for a short delay so you can still access them via history.
+Negative delays behave like zero and purge failed commands immediately unless exit-only purging is enabled.
 Adjust the delay with:
 
 ```fish
@@ -157,7 +158,7 @@ Rules run after every command, so avoid slow operations in rules.
 
 ## Tests
 
-Run `bash tests/history.sh` with Fish 4 or later and util-linux `script` installed.
+Run `bash tests/history.sh` with Fish 4 or later, `timeout`, and util-linux `script` installed.
 The tests run interactive shells with temporary configuration and history directories.
 
 ## 🤝 Contributing and origin

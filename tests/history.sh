@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run with bash tests/history.sh (requires util-linux script for a real terminal).
+# Run with bash tests/history.sh (requires timeout and util-linux script).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scratch=$(mktemp -d)
@@ -12,7 +12,7 @@ check_history() {
     local name=$1 expected=$2
     shift 2
     export XDG_DATA_HOME=$scratch/$name
-    printf '%s\n' "$@" "exit 0" | script -qec 'fish -i -C "set -p fish_function_path ./functions; source conf.d/bob.fish"' /dev/null >"$scratch/session"
+    printf '%s\n' "$@" "exit 0" | script -qec 'timeout -k 1s 5s fish -i -C "set -p fish_function_path ./functions; source conf.d/bob.fish"' /dev/null >"$scratch/session"
     local actual
     actual=$(sed -n 's/^- cmd: //p' "$XDG_DATA_HOME/fish/fish_history" | sort -u)
     expected=$(sort -u <<<"$expected")
@@ -31,6 +31,7 @@ check_history previous $'exit 0\nset ok no\ntest $ok = yes\nset ok yes' \
 check_history rules $'exit 0\nfalse\nset bob_regex_blacklist true false\nset bob_regex_whitelist false' \
     'set bob_regex_whitelist false' 'set bob_regex_blacklist true false' false true
 check_history immediate $'exit 0\nset bob_delay 0' 'set bob_delay 0' false false
+check_history negative $'exit 0\nset bob_delay -1\ntrue' 'set bob_delay -1' false true
 check_history exit_only $'exit 0\nset bob_purge_only_on_exit true\ntrue' \
     'set bob_purge_only_on_exit true' false true true
 check_history recovered $'exit 0\nset ok no\ntest $ok = yes\nset ok yes; true' \
