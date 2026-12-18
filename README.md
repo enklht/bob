@@ -10,6 +10,8 @@ This version includes bug fixes and a substantial refactor to reduce global stat
 
 ## 🛠️ Installation
 
+Bob requires **Fish 4.0 or later**.
+
 Install with [Fisher](https://github.com/jorgebucaran/fisher):
 
 ```fish
@@ -58,7 +60,7 @@ Rule order and defaults:
 - If no keep rule matches, drop rules (blacklist) are evaluated next.
 - If no rule matches, the command is kept.
 
-Defualt keep rules (whitelist):
+Default keep rules (whitelist):
 
 - `bob_keep_in_history`: keeps commands that already existed in history (configurable).
 - `bob_keep_regex`: keeps commands that match one or more regex patterns.
@@ -97,6 +99,13 @@ set bob_regex_whitelist '(?:\d{1,3}\.){3}\d{1,3}'
 # default: empty
 set bob_regex_blacklist '(?:^|\s)rm\s+-rf\s+/tmp'
 ```
+
+### History timing
+
+Bob checks for an exact match before Fish adds the command to history.
+By the time `fish_preexec` runs, Fish may already have hidden a previous occurrence.
+Bob wraps `fish_should_add_to_history` at the first prompt and respects your existing filter.
+Define custom filters in `config.fish` before that prompt. Without a custom filter, commands starting with a space stay private.
 
 ### Custom rules
 
@@ -145,6 +154,11 @@ set --append bob_drop_rules drop_tmp
 
 ⚠️ Be careful ⚠️ :  
 Rules run after every command, so avoid slow operations in rules.
+
+## Tests
+
+Run `bash tests/history.sh` with Fish 4 or later and util-linux `script` installed.
+The tests run interactive shells with temporary configuration and history directories.
 
 ## 🤝 Contributing and origin
 

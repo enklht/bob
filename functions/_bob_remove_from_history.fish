@@ -1,6 +1,8 @@
-function _bob_remove_from_history
-    while test (count $_bob_queue) -gt $bob_delay
-        builtin history delete --case-sensitive --exact -- $_bob_queue[-1]
+function _bob_remove_from_history -a retain
+    while test (count $_bob_queue) -gt "$retain"
+        if test -n "$_bob_queue[-1]"
+            builtin history delete --case-sensitive --exact -- "$_bob_queue[-1]"
+        end
         set --erase _bob_queue[-1]
     end
 end
