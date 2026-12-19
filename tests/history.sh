@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Run with bash tests/history.sh (requires timeout and util-linux script).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scratch=$(mktemp -d)
@@ -7,6 +6,30 @@ trap 'rm -rf "$scratch"' EXIT
 export HOME=$scratch XDG_CONFIG_HOME=$scratch/config TERM=dumb
 export SHELL=/bin/sh
 unset fish_history
+
+# Fisher sources plugin configuration inside a function during updates.
+fish -N -c '
+    function update_plugin
+        source conf.d/bob.fish
+        set -g continued true
+    end
+    update_plugin
+    and set -q continued
+    and not set -q bob_version
+    and not functions -q _bob_setup_history
+'
+
+# Fisher's install command finishes before Bob sees its first prompt.
+XDG_DATA_HOME=$scratch/install fish -N -i -c '
+    set -p fish_function_path ./functions
+    source conf.d/bob.fish
+    emit fish_postexec "fisher install enklht/bob"
+    set -q _bob_queue[1]
+' 2>"$scratch/install.stderr"
+if [[ -s $scratch/install.stderr ]]; then
+    cat "$scratch/install.stderr" >&2
+    exit 1
+fi
 
 check_history() {
     local name=$1 expected=$2
@@ -23,7 +46,6 @@ check_history() {
     fi
 }
 
-# Retry immediately after the first failure ages out of the queue.
 check_history retry $'exit 0\necho ok\ntrue' false true 'echo ok' false true 'echo ok'
 check_history queued $'exit 0\ntrue' false false true
 check_history previous $'exit 0\nset ok no\ntest $ok = yes\nset ok yes' \
