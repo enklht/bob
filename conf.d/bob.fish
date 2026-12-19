@@ -1,5 +1,5 @@
 if status is-interactive
-    set --global bob_version 2.0.0
+    set --global bob_version 2.0.1
 
     set -q bob_delay; or set --global bob_delay 2
 
